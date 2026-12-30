@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "SnapAsk AI — Chụp màn hình & Giải bài nhanh",
+  "short_name": "SnapAsk AI",
+  "version": "1.2.0",
+  "description": "Chụp vùng màn hình bằng Alt+X. Hỏi một AI hoặc so sánh hai câu trả lời từ Gemini, OpenAI, Claude, Groq và OpenRouter.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "SnapAsk AI (Alt+X)",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "popup.html?page=options",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.openai.com/*",
+    "https://api.anthropic.com/*",
+    "https://api.groq.com/*",
+    "https://openrouter.ai/*"
+  ],
+  "commands": {
+    "snap-capture": {
+      "suggested_key": {
+        "default": "Alt+X"
+      },
+      "description": "Chụp một vùng màn hình và hỏi AI ngay"
+    }
+  },
+  "minimum_chrome_version": "106"
+}

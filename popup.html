@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SnapAsk AI — Cài đặt</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V5a1 1 0 0 1 1-1h3"></path>
+              <path d="M16 4h3a1 1 0 0 1 1 1v3"></path>
+              <path d="M20 16v3a1 1 0 0 1-1 1h-3"></path>
+              <path d="M8 20H5a1 1 0 0 1-1-1v-3"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1>SnapAsk AI</h1>
+            <p class="subtitle">Chụp nhanh · Giải tức thì · Không lưu lịch sử</p>
+          </div>
+        </div>
+        <kbd class="shortcut-badge" title="Phím tắt kích hoạt chụp màn hình">Alt+X</kbd>
+      </header>
+
+      <!-- Quick Action Bar -->
+      <button id="btn-capture-now" type="button" class="capture-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>Chụp vùng màn hình ngay (Alt + X)</span>
+      </button>
+
+      <div role="status" aria-live="polite" id="status-toast" class="toast hidden"></div>
+
+      <!-- Tabs -->
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="general" role="tab">Chụp &amp; Gửi</button>
+        <button type="button" class="tab" data-tab="api" role="tab">API &amp; Model</button>
+        <button type="button" class="tab" data-tab="prompts" role="tab">Prompt mẫu</button>
+      </nav>
+
+      <!-- Tab 1: Capture & Send Mode -->
+      <main id="tab-general" class="tab-panel active">
+        <div class="section">
+          <label class="section-title">Chế độ sau khi thả chuột</label>
+
+          <label class="mode-card" id="card-mode-instant">
+            <input type="radio" name="sendMode" value="instant" id="radio-instant" />
+            <div class="mode-body">
+              <div class="mode-head">
+                <span class="mode-name">Gửi ngay khi thả chuột</span>
+                <span class="badge-fast">Nhanh nhất</span>
+              </div>
+              <p class="mode-desc">
+                Vừa kéo xong là gửi thẳng ảnh với prompt mặc định để AI giải ngay lập tức.
+              </p>
+            </div>
+          </label>
+
+          <label class="mode-card" id="card-mode-manual">
+            <input type="radio" name="sendMode" value="manual" id="radio-manual" />
+            <div class="mode-body">
+              <div class="mode-head">
+                <span class="mode-name">Chờ bấm gửi / chọn prompt mẫu</span>
+                <span class="badge-flex">Linh hoạt</span>
+              </div>
+              <p class="mode-desc">
+                Mở khung chat kèm ảnh đã chụp, chờ bạn chọn nút prompt mẫu hoặc tự nhập câu hỏi.
+              </p>
+            </div>
+          </label>
+        </div>
+
+        <div id="instant-prompt-box" class="sub-box hidden">
+          <label class="field-label" for="select-default-prompt">Prompt tự gửi khi thả chuột</label>
+          <select id="select-default-prompt" class="input"></select>
+          <input
+            id="input-custom-instant"
+            type="text"
+            class="input"
+            placeholder="Hoặc gõ prompt riêng (để trống nếu dùng mẫu trên)"
+          />
+        </div>
+
+        <div class="section">
+          <div class="row-between">
+            <label class="section-title" for="quick-model-select">AI chính</label>
+            <button id="btn-goto-api" type="button" class="link-btn">Quản lý key</button>
+          </div>
+          <select id="quick-model-select" class="input"></select>
+          <p id="no-key-hint" class="warn-text hidden">
+            Chưa có API key. Hãy vào tab <strong>API &amp; Model</strong> để thêm key của nhà cung cấp bạn muốn dùng.
+          </p>
+        </div>
+
+        <section class="dual-card" id="dual-card">
+          <label class="dual-control">
+            <span class="dual-title"><svg aria-hidden="true" viewBox="0 0 20 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="2" width="17" height="14" rx="3"/><path d="M10 2v14"/></svg>Hỏi song song 2 AI</span>
+            <input id="dual-mode" type="checkbox" role="switch" aria-controls="dual-settings" />
+          </label>
+          <div id="dual-settings" class="hidden">
+            <label class="field-label" for="second-model-select">AI bên phải</label>
+            <select id="second-model-select" class="input"></select>
+            <p class="mode-desc" id="dual-notice"></p>
+          </div>
+        </section>
+        <p class="free-note"><span class="free-chip">FREE</span> Có gói miễn phí theo hạn mức. Tài khoản trả phí vẫn có thể bị tính phí.</p>
+        <label class="image-choice">
+          <input id="resend-image" type="checkbox" checked />
+          <span><strong>Gửi lại ảnh khi hỏi tiếp</strong>
+            <small>Tắt để tiết kiệm dữ liệu. AI sẽ dựa vào phần chat trước khi trả lời.</small>
+          </span>
+        </label>
+
+        <div class="section compact-info">
+          <div class="row-between">
+            <span class="info-label">Phím tắt: <kbd>Alt + X</kbd></span>
+            <button id="btn-shortcuts" type="button" class="link-btn">Đổi phím tắt</button>
+          </div>
+          <div class="privacy-note">
+            Ảnh đã cắt và câu hỏi được gửi tới AI đã chọn. Nhấn <kbd>Esc</kbd> hoặc bấm ra ngoài khung để đóng phiên. Tiện ích không lưu lịch sử chat.
+          </div>
+        </div>
+      </main>
+
+      <!-- Tab 2: API Keys & Models -->
+      <section id="tab-api" class="tab-panel">
+        <div class="row-between">
+          <span class="section-title">Danh sách API Key</span>
+          <button id="btn-add-key" type="button" class="btn-small primary">+ Thêm key</button>
+        </div>
+
+        <div id="keys-list" class="keys-list"></div>
+
+        <!-- Add / Edit Key Form -->
+        <div id="key-form" class="key-form hidden">
+          <div class="row-between">
+            <strong id="key-form-title" class="form-title">Thêm API Key mới</strong>
+            <a id="provider-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="link-btn">Lấy key ↗</a>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="kf-provider">Nhà cung cấp</label>
+            <select id="kf-provider" class="input">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI (GPT)</option>
+              <option value="claude">Anthropic Claude</option>
+              <option value="groq">Groq</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="kf-label">Tên gợi nhớ</label>
+            <input id="kf-label" type="text" class="input" placeholder="VD: Gemini cá nhân, OpenAI dự phòng..." />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="kf-apikey">API Key</label>
+            <div class="secret-wrap">
+              <input id="kf-apikey" type="password" class="input" placeholder="AIzaSy..." autocomplete="off" />
+              <button id="btn-toggle-secret" type="button" class="btn-eye" title="Hiện / Ẩn key">👁</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="row-between">
+              <label class="field-label" for="kf-model">Model mặc định cho key này</label>
+              <button id="btn-fetch-models" type="button" class="link-btn">Tải model từ API</button>
+            </div>
+            <select id="kf-model" class="input"></select>
+            <p class="free-note" id="model-note"></p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="kf-custom-model">Hoặc thêm tên model tùy chỉnh</label>
+            <div class="inline-row">
+              <input id="kf-custom-model" type="text" class="input" placeholder="VD: gemini-helium" />
+              <button id="btn-add-custom-model" type="button" class="btn-small">Thêm</button>
+            </div>
+          </div>
+
+          <div id="kf-test-result" class="test-result hidden"></div>
+
+          <div class="form-actions">
+            <button id="btn-test-key" type="button" class="btn-small">Kiểm tra</button>
+            <div class="form-actions-right">
+              <button id="btn-cancel-key" type="button" class="btn-small">Hủy</button>
+              <button id="btn-save-key" type="button" class="btn-small primary">Lưu key</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="muted-note">
+          Key được lưu cục bộ trên máy bạn (<code>chrome.storage.local</code>) và chỉ gửi trực tiếp tới API chính thức của hãng đã chọn.
+        </p>
+      </section>
+
+      <!-- Tab 3: Prompt Templates -->
+      <section id="tab-prompts" class="tab-panel">
+        <div class="row-between">
+          <span class="section-title">Các nút Prompt mẫu</span>
+          <button id="btn-add-prompt" type="button" class="btn-small primary">+ Thêm mẫu</button>
+        </div>
+
+        <div id="prompts-list" class="prompts-list"></div>
+
+        <div id="prompt-form" class="key-form hidden">
+          <strong id="prompt-form-title" class="form-title">Thêm prompt mẫu</strong>
+          <div class="field">
+            <label class="field-label" for="pf-label">Tên nút ngắn</label>
+            <input id="pf-label" type="text" class="input" placeholder="VD: Giải trắc nghiệm" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="pf-text">Nội dung gửi cho AI</label>
+            <textarea id="pf-text" class="input area" rows="3" placeholder="VD: Đọc ảnh và chọn đáp án đúng..."></textarea>
+          </div>
+          <div class="form-actions">
+            <span></span>
+            <div class="form-actions-right">
+              <button id="btn-cancel-prompt" type="button" class="btn-small">Hủy</button>
+              <button id="btn-save-prompt" type="button" class="btn-small primary">Lưu mẫu</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="row-between">
+            <label class="section-title" for="system-prompt-input">System Prompt</label>
+            <button id="btn-reset-prompts" type="button" class="link-btn">Khôi phục mặc định</button>
+          </div>
+          <textarea id="system-prompt-input" class="input area" rows="3"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
